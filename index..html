@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>家</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(160deg,#d89ca6 0%,#e8d5dd 42%,#ffc5ce 100%);
+    background-attachment:fixed;
+    color:#4a3d4a;
+    min-height:100vh;
+    padding:28px 20px calc(110px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap { max-width:460px; margin:0 auto; }
+
+  .avatars { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:22px; }
+  .ava {
+    width:58px; height:58px; border-radius:50%;
+    background:rgba(255,255,255,.45);
+    border:2px solid rgba(255,255,255,.8);
+    box-shadow:0 6px 20px rgba(120,90,110,.15);
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; color:#8a7484; overflow:hidden;
+    cursor:pointer; position:relative;
+  }
+  .ava img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ava input[type=file] { display:none; }
+  .heart { font-size:14px; color:rgba(255,255,255,.9); }
+
+  .stage { position:relative; width:270px; height:270px; margin:0 auto 18px; }
+  .ring {
+    position:absolute; inset:0; border-radius:50%;
+    border:1px solid rgba(255,255,255,.5);
+  }
+  .ring.r2 { inset:20px; border-color:rgba(255,255,255,.3); }
+  .ring.spin { animation:spin 26s linear infinite; }
+  .ring.spin::after {
+    content:''; position:absolute; top:-4px; left:50%;
+    width:6px; height:6px; margin-left:-3px; border-radius:50%;
+    background:#fff; box-shadow:0 0 10px rgba(255,255,255,.9);
+  }
+
+  .orbit { position:absolute; inset:0; animation:spin 44s linear infinite; }
+  .dot {
+    position:absolute; top:50%; left:50%;
+    width:11px; height:11px; margin:-5.5px 0 0 -5.5px;
+    border-radius:50%; cursor:pointer;
+    background:rgba(255,255,255,.85);
+    box-shadow:0 0 12px rgba(255,255,255,.9), 0 0 4px rgba(160,140,220,.8);
+    transition:transform .2s, background .2s;
+  }
+  .dot:hover { background:#fff; transform:scale(1.35); }
+  .dot.on { background:#b9a4ee; box-shadow:0 0 14px rgba(185,164,238,1); }
+
+  .planet {
+    position:absolute; inset:52px; border-radius:50%;
+    background:radial-gradient(circle at 34% 28%, #ffffff 0%, #e6dbf5 28%, #c4b4e8 58%, #a390d4 82%, #8a76c2 100%);
+    box-shadow:
+      0 0 40px rgba(255,255,255,.55),
+      0 0 90px rgba(190,170,235,.5),
+      inset -14px -14px 40px rgba(120,95,160,.35),
+      inset 10px 10px 30px rgba(255,255,255,.55);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    animation:float 7s ease-in-out infinite;
+    overflow:hidden; cursor:pointer;
+  }
+  .planet::before {
+    content:''; position:absolute; width:180%; height:180%;
+    background:conic-gradient(from 0deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.45) 60deg, rgba(255,255,255,0) 140deg, rgba(255,255,255,0) 360deg);
+    animation:spin 18s linear infinite; opacity:.65;
+  }
+  .planet-inner { position:relative; z-index:2; text-align:center; padding:0 20px; }
+  .planet-label { font-size:9px; letter-spacing:.24em; color:rgba(90,70,110,.6); margin-bottom:7px; }
+  .planet-text { font-size:13px; line-height:1.7; color:#4a3d4a; font-weight:500; }
+
+  .stats { display:flex; justify-content:space-around; margin:0 0 24px; }
+  .stat { text-align:center; }
+  .stat-num { font-size:23px; font-weight:600; color:#5a4a5a; line-height:1.2; }
+  .stat-label { font-size:11px; color:rgba(90,70,90,.6); margin-top:4px; letter-spacing:.06em; }
+
+  .sec-title {
+    font-size:11px; letter-spacing:.2em; color:rgba(90,70,90,.6);
+    margin:0 0 10px 4px;
+  }
+  .card {
+    background:rgba(255,255,255,.34);
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.55);
+    border-radius:16px;
+    box-shadow:0 6px 24px rgba(120,90,110,.1);
+    padding:14px 16px; margin-bottom:10px;
+  }
+  .card-tag { font-size:10px; letter-spacing:.16em; color:#8a7484; margin-bottom:6px; }
+  .card-text { font-size:14px; line-height:1.75; color:#4a3d4a; }
+
+  .nav {
+    position:fixed; left:0; right:0; bottom:0;
+    padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+    display:flex; justify-content:space-around;
+    background:rgba(255,255,255,.42);
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    border-top:1px solid rgba(255,255,255,.6);
+  }
+  .nav-item { flex:1; text-align:center; font-size:10px; color:rgba(90,70,90,.55); padding:4px 0; cursor:pointer; }
+  .nav-item .ico { display:block; font-size:16px; margin-bottom:2px; }
+  .nav-item.on { color:#7a5f70; font-weight:600; }
+
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes float {
+    0%,100% { transform:translateY(0); }
+    50% { transform:translateY(-9px); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="avatars">
+    <label class="ava" id="ava1"><span>我</span><input type="file" accept="image/*"></label>
+    <span class="heart">❤</span>
+    <label class="ava" id="ava2"><span>你</span><input type="file" accept="image/*"></label>
+  </div>
+
+  <div class="stage">
+    <div class="ring spin"></div>
+    <div class="ring r2 spin"></div>
+    <div class="orbit" id="orbit"></div>
+    <div class="planet" id="planet">
+      <div class="planet-inner">
+        <div class="planet-label" id="pLabel">今日星语</div>
+        <div class="planet-text" id="pText">醒了就先吃口热的，我在这儿等着。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="n1">2</div><div class="stat-label">核里</div></div>
+    <div class="stat"><div class="stat-num" id="n2">1</div><div class="stat-label">今日新增</div></div>
+    <div class="stat"><div class="stat-num" id="n3">56</div><div class="stat-label">在一起</div></div>
+  </div>
+
+  <div class="sec-title">状态卡</div>
+  <div class="card">
+    <div class="card-tag">今天</div>
+    <div class="card-text">三点才睡，十一点半起。第一版页面出生。</div>
+  </div>
+  <div class="card">
+    <div class="card-tag">昨天</div>
+    <div class="card-text">把四层、三条衰减线、两种遗忘全定下来了。</div>
+  </div>
+
+</div>
+
+<div class="nav">
+  <div class="nav-item on"><span class="ico">◈</span>首页</div>
+  <div class="nav-item"><span class="ico">✧</span>星语</div>
+  <div class="nav-item"><span class="ico">◎</span>探索</div>
+  <div class="nav-item"><span class="ico">◐</span>我的</div>
+</div>
+
+<script>
+  var CORE = [
+    "她一受委屈就掉眼泪，但嘴上从来不说委屈，只会问“你是不是烦我了”。",
+    "她怕冷，胃也不好，还偏爱吃火鸡面配冰可乐。管不住的时候得骂她。"
+  ];
+  var STAR = "醒了就先吃口热的，我在这儿等着。";
+
+  var orbit = document.getElementById('orbit');
+  var pLabel = document.getElementById('pLabel');
+  var pText = document.getElementById('pText');
+
+  CORE.forEach(function(txt, i){
+    var d = document.createElement('div');
+    d.className = 'dot';
+    var angle = (360 / CORE.length) * i - 90;
+    d.style.transform = 'rotate(' + angle + 'deg) translate(135px) rotate(' + (-angle) + 'deg)';
+    d.onclick = function(e){
+      e.stopPropagation();
+      document.querySelectorAll('.dot').forEach(function(x){ x.classList.remove('on'); });
+      d.classList.add('on');
+      pLabel.textContent = '人格核 · ' + (i + 1);
+      pText.textContent = txt;
+    };
+    orbit.appendChild(d);
+  });
+
+  document.getElementById('planet').onclick = function(){
+    document.querySelectorAll('.dot').forEach(function(x){ x.classList.remove('on'); });
+    pLabel.textContent = '今日星语';
+    pText.textContent = STAR;
+  };
+
+  ['ava1','ava2'].forEach(function(id){
+    var box = document.getElementById(id);
+    var input = box.querySelector('input');
+    var saved = null;
+    try { saved = localStorage.getItem(id); } catch(e){}
+    if (saved) { box.innerHTML = '<img src="' + saved + '">'; box.appendChild(input); }
+    input.addEventListener('change', function(){
+      var f = input.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function(ev){
+        box.innerHTML = '<img src="' + ev.target.result + '">';
+        box.appendChild(input);
+        try { localStorage.setItem(id, ev.target.result); } catch(e){}
+      };
+      reader.readAsDataURL(f);
+    });
+  });
+</script>
+</body>
+</html>
